@@ -1,2 +1,2 @@
-# Cipher_chat_finalized
-Real-time, client-side encrypted WhatsApp-style chat app built with Node.js, Socket.io, and SQLite—featuring Caesar, Vigenère, ROT13, and XOR+Hex ciphers with a live Wiretap Inspector.
+# Cipher_chat
+Cipher Chat is a zero-knowledge, real-time messaging web app where all encryption and decryption happen strictly in the browser before transmission. Powered by Node.js, Express, Socket.io, and SQLite, the server relays and persists only ciphertext payloads—never plaintext or secret keys—complete with a live encryption preview, raw JSON/hex packet inspector, multi-room channels, and key-mismatch simulation.
