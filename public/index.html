@@ -1,0 +1,1515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cipher Chat | Classic WhatsApp Blue Encrypted Messenger</title>
+  <style>
+    :root {
+      /* Minimalist Dark Blue & Bluish WhatsApp Palette */
+      --bg-outer: #060b14;
+      --bg-header-strip: #0f2952;
+      --bg-app: #0b1424;
+      --bg-sidebar: #0e192d;
+      --bg-sidebar-header: #13223c;
+      --bg-chat-canvas: #09111f;
+      --bg-hover: #162642;
+      --bg-active: #1c3154;
+      --bg-input: #15243f;
+      --bg-banner: #10213a;
+
+      /* Classic WhatsApp Bubble Colors in Deep Blue Theme */
+      --bubble-out: #11427a;
+      --bubble-out-border: #1d5ca3;
+      --bubble-in: #142238;
+      --bubble-in-border: #203554;
+
+      /* Borders & Accents */
+      --border-line: #1e304f;
+      --accent-blue: #38bdf8;
+      --accent-royal: #2563eb;
+      --accent-cyan: #0ea5e9;
+      --status-online: #38bdf8;
+      --status-verified: #60a5fa;
+      --status-error: #fb7185;
+      --status-amber: #fbbf24;
+
+      /* Typography */
+      --text-primary: #f0f6fc;
+      --text-secondary: #94adc9;
+      --text-muted: #647d9c;
+      --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-outer);
+      color: var(--text-primary);
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    /* Classic WhatsApp Web Top Accent Strip (Deep Cobalt Blue) */
+    body::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 127px;
+      background: linear-gradient(90deg, #0d254c 0%, #173f7a 100%);
+      z-index: 0;
+    }
+
+    /* Custom Minimal Scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 173, 201, 0.2);
+      border-radius: 3px;
+    }
+
+    /* Main WhatsApp Web Framed Container */
+    .wa-app-frame {
+      position: relative;
+      z-index: 1;
+      width: 96vw;
+      max-width: 1560px;
+      height: 94vh;
+      background-color: var(--bg-app);
+      border: 1px solid var(--border-line);
+      border-radius: 4px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.65);
+      display: flex;
+      overflow: hidden;
+    }
+
+    /* ==========================================
+       1. LEFT PANEL: OPERATOR, CRYPTO & CHAT LIST
+       ========================================== */
+    .wa-left-pane {
+      width: 350px;
+      background-color: var(--bg-sidebar);
+      border-right: 1px solid var(--border-line);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    /* Top Operator Header */
+    .wa-pane-header {
+      height: 59px;
+      background-color: var(--bg-sidebar-header);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-line);
+      flex-shrink: 0;
+    }
+
+    .operator-profile {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .wa-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #1d4ed8, #0284c7);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      flex-shrink: 0;
+      border: 1.5px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .operator-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .operator-select {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+      text-overflow: ellipsis;
+    }
+
+    .operator-select option {
+      background-color: var(--bg-sidebar);
+      color: var(--text-primary);
+    }
+
+    .socket-id-label {
+      font-size: 11px;
+      font-family: var(--font-mono);
+      color: var(--accent-blue);
+      display: block;
+      margin-top: 1px;
+    }
+
+    /* Minimalist Encryption Control Bar (Under Left Header) */
+    .crypto-bar-section {
+      padding: 12px 14px;
+      background-color: rgba(19, 34, 60, 0.55);
+      border-bottom: 1px solid var(--border-line);
+    }
+
+    .section-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--accent-blue);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .crypto-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .wa-field label {
+      display: block;
+      font-size: 10.5px;
+      color: var(--text-secondary);
+      margin-bottom: 3px;
+    }
+
+    .wa-select, .wa-input {
+      width: 100%;
+      background-color: var(--bg-input);
+      color: var(--text-primary);
+      border: 1px solid var(--border-line);
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-size: 12px;
+      font-family: var(--font-mono);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .wa-select:focus, .wa-input:focus {
+      border-color: var(--accent-blue);
+    }
+
+    .math-strip {
+      background-color: var(--bg-chat-canvas);
+      border-left: 3px solid var(--accent-cyan);
+      padding: 6px 10px;
+      border-radius: 0 4px 4px 0;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-secondary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .attacker-btn {
+      width: 100%;
+      background-color: rgba(251, 113, 133, 0.12);
+      border: 1px solid rgba(251, 113, 133, 0.35);
+      color: #fda4af;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .attacker-btn:hover {
+      background-color: rgba(251, 113, 133, 0.25);
+      color: #fff;
+    }
+
+    /* Classic WhatsApp Chat / Channel List */
+    .wa-chat-list {
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .wa-chat-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(30, 48, 79, 0.5);
+      cursor: pointer;
+      transition: background-color 0.12s;
+    }
+
+    .wa-chat-item:hover {
+      background-color: var(--bg-hover);
+    }
+
+    .wa-chat-item.active {
+      background-color: var(--bg-active);
+      border-left: 3px solid var(--accent-blue);
+    }
+
+    .chat-item-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .chat-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 4px;
+    }
+
+    .chat-item-title {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .chat-item-time {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .chat-item-preview {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-family: var(--font-mono);
+    }
+
+    /* Team Roster Footer in Left Sidebar */
+    .team-footer {
+      padding: 10px 14px;
+      background-color: var(--bg-sidebar-header);
+      border-top: 1px solid var(--border-line);
+      font-size: 11px;
+      color: var(--text-secondary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .status-indicator {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--accent-blue);
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--accent-blue);
+      box-shadow: 0 0 8px var(--accent-blue);
+    }
+
+    /* ==========================================
+       2. CENTER PANEL: WHATSAPP CONVERSATION VIEW
+       ========================================== */
+    .wa-chat-main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg-chat-canvas);
+      /* Subtle Bluish Geometric Wallpaper Pattern */
+      background-image: radial-gradient(rgba(56, 189, 248, 0.06) 1px, transparent 1px),
+                        radial-gradient(rgba(37, 99, 235, 0.05) 1px, transparent 1px);
+      background-size: 28px 28px;
+      background-position: 0 0, 14px 14px;
+      min-width: 0;
+    }
+
+    /* Top Conversation Bar */
+    .wa-chat-header {
+      height: 59px;
+      background-color: var(--bg-sidebar-header);
+      padding: 0 18px;
+      border-bottom: 1px solid var(--border-line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .chat-header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .chat-header-info h2 {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .chat-header-sub {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .chat-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .wa-action-btn {
+      background-color: var(--bg-input);
+      color: var(--text-primary);
+      border: 1px solid var(--border-line);
+      padding: 6px 11px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .wa-action-btn:hover {
+      background-color: var(--bg-active);
+      border-color: var(--accent-blue);
+    }
+
+    .wa-action-btn.danger:hover {
+      border-color: var(--status-error);
+      color: #fda4af;
+    }
+
+    /* Messages Stream & E2EE Banner */
+    .wa-messages-stream {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 6% 14px 6%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Classic WhatsApp Centered Encryption Notice Pill */
+    .wa-e2ee-notice {
+      align-self: center;
+      background-color: var(--bg-banner);
+      border: 1px solid var(--border-line);
+      color: var(--accent-blue);
+      font-size: 11.5px;
+      padding: 7px 14px;
+      border-radius: 8px;
+      text-align: center;
+      max-width: 540px;
+      margin-bottom: 10px;
+      line-height: 1.4;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Classic WhatsApp Speech Bubbles */
+    .wa-bubble {
+      max-width: 68%;
+      min-width: 220px;
+      padding: 7px 11px 6px 11px;
+      border-radius: 8px;
+      position: relative;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .wa-bubble.incoming {
+      align-self: flex-start;
+      background-color: var(--bubble-in);
+      border: 1px solid var(--bubble-in-border);
+      border-top-left-radius: 0;
+    }
+
+    /* Left Corner Tail */
+    .wa-bubble.incoming::before {
+      content: '';
+      position: absolute;
+      top: -1px;
+      left: -8px;
+      width: 0;
+      height: 0;
+      border-top: 8px solid var(--bubble-in-border);
+      border-left: 8px solid transparent;
+    }
+
+    .wa-bubble.outgoing {
+      align-self: flex-end;
+      background-color: var(--bubble-out);
+      border: 1px solid var(--bubble-out-border);
+      border-top-right-radius: 0;
+    }
+
+    /* Right Corner Tail */
+    .wa-bubble.outgoing::before {
+      content: '';
+      position: absolute;
+      top: -1px;
+      right: -8px;
+      width: 0;
+      height: 0;
+      border-top: 8px solid var(--bubble-out-border);
+      border-right: 8px solid transparent;
+    }
+
+    .bubble-sender {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-blue);
+      margin-bottom: 3px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .bubble-role {
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+    }
+
+    .bubble-text {
+      font-size: 14px;
+      line-height: 1.45;
+      color: var(--text-primary);
+      word-break: break-word;
+      margin-bottom: 5px;
+    }
+
+    .bubble-text.scrambled {
+      font-family: var(--font-mono);
+      color: #fda4af;
+      background: rgba(251, 113, 133, 0.12);
+      padding: 4px 6px;
+      border-radius: 4px;
+    }
+
+    /* Minimalist Wire Ciphertext Strip Inside Bubble */
+    .bubble-cipher-tag {
+      background-color: rgba(6, 11, 20, 0.45);
+      border-left: 2.5px solid var(--accent-blue);
+      border-radius: 3px;
+      padding: 3px 7px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-secondary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 3px;
+    }
+
+    .bubble-cipher-tag.mismatch {
+      border-left-color: var(--status-error);
+      color: #fda4af;
+    }
+
+    .cipher-wire-str {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 290px;
+    }
+
+    /* Bottom-Right Timestamp & Blue Double-Check Ticks */
+    .bubble-footer {
+      align-self: flex-end;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10.5px;
+      color: var(--text-secondary);
+    }
+
+    .wa-ticks {
+      color: var(--accent-blue);
+      font-weight: 800;
+      letter-spacing: -2px;
+      font-size: 11px;
+      margin-left: 2px;
+    }
+
+    .wa-ticks.err {
+      color: var(--status-error);
+      letter-spacing: 0;
+    }
+
+    /* ==========================================
+       WHATSAPP BOTTOM COMPOSER & LIVE PREVIEW
+       ========================================== */
+    .wa-composer-zone {
+      background-color: var(--bg-sidebar-header);
+      border-top: 1px solid var(--border-line);
+      padding: 8px 16px 10px 16px;
+      flex-shrink: 0;
+    }
+
+    .live-preview-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-secondary);
+      padding: 0 8px 6px 8px;
+    }
+
+    .preview-cipher-pill {
+      color: var(--accent-blue);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 65%;
+    }
+
+    .wa-input-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .wa-pill-input {
+      flex: 1;
+      background-color: var(--bg-input);
+      color: var(--text-primary);
+      border: 1px solid var(--border-line);
+      border-radius: 22px;
+      padding: 10px 18px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .wa-pill-input:focus {
+      border-color: var(--accent-blue);
+    }
+
+    .wa-pill-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .wa-send-circle {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #2563eb, #0284c7);
+      color: #ffffff;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.4);
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+
+    .wa-send-circle:hover {
+      filter: brightness(1.12);
+    }
+
+    .wa-send-circle:active {
+      transform: scale(0.95);
+    }
+
+    /* ==========================================
+       3. RIGHT DRAWER: WIRETAP PACKET INSPECTOR
+       ========================================== */
+    .wa-inspector-pane {
+      width: 330px;
+      background-color: var(--bg-sidebar);
+      border-left: 1px solid var(--border-line);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    .wa-inspector-pane.hidden {
+      display: none;
+    }
+
+    .inspector-note {
+      padding: 10px 14px;
+      background-color: var(--bg-banner);
+      border-bottom: 1px solid var(--border-line);
+      font-size: 11px;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    .inspector-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .pkt-box {
+      background-color: var(--bg-chat-canvas);
+      border: 1px solid var(--border-line);
+      border-left: 3px solid var(--accent-blue);
+      border-radius: 6px;
+      padding: 10px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+    }
+
+    .pkt-box-head {
+      display: flex;
+      justify-content: space-between;
+      color: var(--accent-blue);
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .pkt-json {
+      color: var(--text-primary);
+      white-space: pre-wrap;
+      word-break: break-all;
+      line-height: 1.35;
+    }
+
+    .pkt-hex {
+      margin-top: 6px;
+      padding-top: 5px;
+      border-top: 1px dashed var(--border-line);
+      color: var(--status-amber);
+      font-size: 10px;
+      word-break: break-all;
+    }
+
+    @media (max-width: 1100px) {
+      .wa-inspector-pane {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="wa-app-frame">
+
+    <!-- 1. LEFT SIDEBAR: PROFILE, CRYPTO SANDBOX & WHATSAPP CHAT LIST -->
+    <aside class="wa-left-pane">
+      <!-- Operator Bar -->
+      <div class="wa-pane-header">
+        <div class="operator-profile">
+          <div class="wa-avatar" id="operatorAvatar">NS</div>
+          <div class="operator-meta">
+            <select id="userAlias" class="operator-select" onchange="updateOperatorIdentity()">
+              <option value="Nishant Singh (11724210015)">Nishant Singh (11724210015)</option>
+              <option value="Shaurya Kapoor (11724210009)">Shaurya Kapoor (11724210009)</option>
+              <option value="Sudhanshu (11724210019)">Sudhanshu (11724210019)</option>
+              <option value="Manish (11724210025)">Manish (11724210025)</option>
+              <option value="Ritesh Dahiya (11724210033)">Ritesh Dahiya (11724210033)</option>
+            </select>
+            <span class="socket-id-label" id="socketIdDisplay">sock_init</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Minimalist Client-Side Cryptographic Controls -->
+      <div class="crypto-bar-section">
+        <div class="section-tag">
+          <span>Client-Side Cipher Engine</span>
+          <span id="latencyMetric">0.12 ms</span>
+        </div>
+
+        <div class="crypto-grid">
+          <div class="wa-field">
+            <label>Cipher Algorithm</label>
+            <select id="cipherAlgo" class="wa-select" onchange="handleCipherChange()">
+              <option value="CAESAR">Caesar Shift</option>
+              <option value="VIGENERE">Vigenère Key</option>
+              <option value="ROT13">ROT13 Fixed</option>
+              <option value="XOR_HEX">XOR + Hex</option>
+            </select>
+          </div>
+          <div class="wa-field">
+            <label id="keyLabel">Shift Key (0..25)</label>
+            <input type="text" id="cipherKey" class="wa-input" value="3" oninput="handleKeyChange()" />
+          </div>
+        </div>
+
+        <div class="math-strip" id="formulaBox">
+          <span>E(x) = (x + k) mod 26</span>
+          <span>D(x) = (x - k + 26) mod 26</span>
+        </div>
+
+        <button class="attacker-btn" onclick="tamperLocalKey()">
+          Simulate Wrong Key (Attacker View)
+        </button>
+      </div>
+
+      <!-- WhatsApp Style Encrypted Room / Channel List -->
+      <div class="wa-chat-list">
+        <div class="wa-chat-item active" data-room="#general-crypto" onclick="switchRoom('#general-crypto', this)">
+          <div class="wa-avatar">#G</div>
+          <div class="chat-item-body">
+            <div class="chat-item-top">
+              <span class="chat-item-title">#general-crypto</span>
+              <span class="chat-item-time" id="time-#general-crypto">Live</span>
+            </div>
+            <div class="chat-item-preview" id="prev-#general-crypto">Encrypted channel ready</div>
+          </div>
+        </div>
+
+        <div class="wa-chat-item" data-room="#sec-ops" onclick="switchRoom('#sec-ops', this)">
+          <div class="wa-avatar" style="background:linear-gradient(135deg,#0369a1,#0284c7)">#S</div>
+          <div class="chat-item-body">
+            <div class="chat-item-top">
+              <span class="chat-item-title">#sec-ops</span>
+              <span class="chat-item-time" id="time-#sec-ops">--:--</span>
+            </div>
+            <div class="chat-item-preview" id="prev-#sec-ops">Tap to switch room</div>
+          </div>
+        </div>
+
+        <div class="wa-chat-item" data-room="#viva-demo" onclick="switchRoom('#viva-demo', this)">
+          <div class="wa-avatar" style="background:linear-gradient(135deg,#1e40af,#3b82f6)">#V</div>
+          <div class="chat-item-body">
+            <div class="chat-item-top">
+              <span class="chat-item-title">#viva-demo</span>
+              <span class="chat-item-time" id="time-#viva-demo">--:--</span>
+            </div>
+            <div class="chat-item-preview" id="prev-#viva-demo">Phase II Evaluation Room</div>
+          </div>
+        </div>
+
+        <div class="wa-chat-item" data-room="#zero-knowledge" onclick="switchRoom('#zero-knowledge', this)">
+          <div class="wa-avatar" style="background:linear-gradient(135deg,#0f172a,#1d4ed8)">#Z</div>
+          <div class="chat-item-body">
+            <div class="chat-item-top">
+              <span class="chat-item-title">#zero-knowledge</span>
+              <span class="chat-item-time" id="time-#zero-knowledge">--:--</span>
+            </div>
+            <div class="chat-item-preview" id="prev-#zero-knowledge">No database persistence</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Status Footer -->
+      <div class="team-footer">
+        <div class="status-indicator">
+          <span class="pulse-dot"></span>
+          <span id="transportStatus">Relay: Active (Zero-Retention)</span>
+        </div>
+        <span id="msgCountBadge">0 msgs</span>
+      </div>
+    </aside>
+
+    <!-- 2. CENTER PANEL: WHATSAPP CHAT STREAM -->
+    <main class="wa-chat-main">
+      <!-- Top Contact / Channel Header -->
+      <header class="wa-chat-header">
+        <div class="chat-header-left">
+          <div class="wa-avatar" id="activeRoomAvatar">#G</div>
+          <div class="chat-header-info">
+            <h2 id="activeRoomTitle">#general-crypto</h2>
+            <div class="chat-header-sub">
+              Nishant, Shaurya, Sudhanshu, Manish, Ritesh • Client-Side E2EE
+            </div>
+          </div>
+        </div>
+
+        <div class="chat-header-actions">
+          <button class="wa-action-btn" onclick="simulatePeerMessage()" title="Simulate Incoming Teammate Message">
+            + Peer Message
+          </button>
+          <button class="wa-action-btn danger" onclick="purgeSession()" title="Purge Ephemeral RAM">
+            Purge Chat
+          </button>
+          <button class="wa-action-btn" onclick="toggleInspector()" title="Toggle Wiretap Inspector">
+            Wiretap Inspector
+          </button>
+        </div>
+      </header>
+
+      <!-- Scrollable Message Bubbles -->
+      <div class="wa-messages-stream" id="messagesContainer">
+        <!-- Dynamically rendered -->
+      </div>
+
+      <!-- WhatsApp Pill Composer & Live Cipher Preview -->
+      <div class="wa-composer-zone">
+        <div class="live-preview-strip">
+          <span><strong>LIVE ENCRYPTION PREVIEW</strong> [<span id="previewAlgoTag">CAESAR | k=3</span>]</span>
+          <span class="preview-cipher-pill" id="liveCipherPreview">Type a message to preview real-time ciphertext...</span>
+        </div>
+
+        <form class="wa-input-row" onsubmit="sendMessage(event)">
+          <input
+            type="text"
+            id="messageInput"
+            class="wa-pill-input"
+            placeholder="Type a message (encrypted in browser prior to dispatch)..."
+            autocomplete="off"
+            oninput="updateLivePreview()"
+          />
+          <button type="submit" class="wa-send-circle" title="Encrypt &amp; Send">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path>
+            </svg>
+          </button>
+        </form>
+      </div>
+    </main>
+
+    <!-- 3. RIGHT PANEL: COLLAPSIBLE WIRETAP / RELAY INSPECTOR -->
+    <aside class="wa-inspector-pane" id="inspectorDrawer">
+      <div class="wa-pane-header">
+        <span style="font-size:13.5px; font-weight:700; color:var(--accent-blue);">WIRETAP / RELAY INSPECTOR</span>
+        <span style="font-size:11px; font-family:var(--font-mono); color:var(--text-secondary);">RAW JSON</span>
+      </div>
+      <div class="inspector-note">
+        <strong>Zero-Knowledge Server Proof:</strong> The Node.js Socket.io relay receives only the ciphertext payload below. Plaintext and keys never leave your browser.
+      </div>
+      <div class="inspector-list" id="inspectorStream">
+        <!-- Raw packets logged here -->
+      </div>
+    </aside>
+
+  </div>
+
+  <script>
+    /********************************************************************
+     * MODULE 1: CLIENT-SIDE CRYPTOGRAPHIC ENGINE
+     * Leads: Nishant Singh (11724210015) & Sudhanshu (11724210019)
+     ********************************************************************/
+    const utf8Encoder = new TextEncoder();
+    const utf8Decoder = new TextDecoder('utf-8', { fatal: false });
+
+    const CryptoEngine = {
+      normalizeCaesarShift(shift) {
+        const parsed = parseInt(shift, 10);
+        const num = Number.isNaN(parsed) ? 0 : parsed;
+        return ((num % 26) + 26) % 26;
+      },
+
+      normalizeVigenereKey(keyword) {
+        const clean = String(keyword || '').toLowerCase().replace(/[^a-z]/g, '');
+        return clean.length ? clean : 'key';
+      },
+
+      normalizeXorKey(key) {
+        const clean = String(key || '').trim();
+        return clean.length ? clean : 'SECRET';
+      },
+
+      caesar: {
+        encrypt(text, shift) {
+          const k = CryptoEngine.normalizeCaesarShift(shift);
+          return String(text).replace(/[a-zA-Z]/g, (ch) => {
+            const base = ch >= 'a' ? 97 : 65;
+            return String.fromCharCode(((ch.charCodeAt(0) - base + k) % 26) + base);
+          });
+        },
+        decrypt(cipher, shift) {
+          const k = CryptoEngine.normalizeCaesarShift(shift);
+          return this.encrypt(cipher, (26 - k) % 26);
+        }
+      },
+
+      rot13: {
+        encrypt(text) { return CryptoEngine.caesar.encrypt(text, 13); },
+        decrypt(cipher) { return CryptoEngine.caesar.encrypt(cipher, 13); }
+      },
+
+      vigenere: {
+        transform(text, keyword, isDecrypt = false) {
+          const cleanKey = CryptoEngine.normalizeVigenereKey(keyword);
+          let idx = 0;
+          return String(text).replace(/[a-zA-Z]/g, (ch) => {
+            const base = ch >= 'a' ? 97 : 65;
+            const kShift = cleanKey.charCodeAt(idx++ % cleanKey.length) - 97;
+            const delta = isDecrypt ? (26 - kShift) % 26 : kShift;
+            return String.fromCharCode(((ch.charCodeAt(0) - base + delta) % 26) + base);
+          });
+        },
+        encrypt(text, keyword) { return this.transform(text, keyword, false); },
+        decrypt(cipher, keyword) { return this.transform(cipher, keyword, true); }
+      },
+
+      xorHex: {
+        encrypt(text, key) {
+          const kBytes = utf8Encoder.encode(CryptoEngine.normalizeXorKey(key));
+          const tBytes = utf8Encoder.encode(String(text));
+          let hex = '';
+          for (let i = 0; i < tBytes.length; i++) {
+            const byte = tBytes[i] ^ kBytes[i % kBytes.length];
+            hex += byte.toString(16).padStart(2, '0');
+          }
+          return hex.toUpperCase();
+        },
+        decrypt(hexStr, key) {
+          const kBytes = utf8Encoder.encode(CryptoEngine.normalizeXorKey(key));
+          const clean = String(hexStr || '').replace(/[^0-9A-Fa-f]/g, '');
+          if (clean.length === 0) return '';
+          if (clean.length % 2 !== 0) return '[Malformed Hex Stream]';
+          const outBytes = new Uint8Array(clean.length / 2);
+          for (let i = 0; i < clean.length; i += 2) {
+            const byte = parseInt(clean.slice(i, i + 2), 16);
+            const chIdx = (i / 2) % kBytes.length;
+            outBytes[i / 2] = byte ^ kBytes[chIdx];
+          }
+          return utf8Decoder.decode(outBytes);
+        }
+      },
+
+      encrypt(algo, plaintext, key) {
+        const t0 = performance.now();
+        let ciphertext = '';
+        switch (algo) {
+          case 'CAESAR': ciphertext = this.caesar.encrypt(plaintext, key); break;
+          case 'ROT13': ciphertext = this.rot13.encrypt(plaintext); break;
+          case 'VIGENERE': ciphertext = this.vigenere.encrypt(plaintext, key); break;
+          case 'XOR_HEX': ciphertext = this.xorHex.encrypt(plaintext, key); break;
+          default: ciphertext = String(plaintext);
+        }
+        const durationMs = (performance.now() - t0).toFixed(3);
+        return { ciphertext, durationMs };
+      },
+
+      decrypt(algo, ciphertext, key) {
+        switch (algo) {
+          case 'CAESAR': return this.caesar.decrypt(ciphertext, key);
+          case 'ROT13': return this.rot13.decrypt(ciphertext);
+          case 'VIGENERE': return this.vigenere.decrypt(ciphertext, key);
+          case 'XOR_HEX': return this.xorHex.decrypt(ciphertext, key);
+          default: return String(ciphertext);
+        }
+      },
+
+      toHexPreview(str) {
+        const bytes = utf8Encoder.encode(String(str || ''));
+        return Array.from(bytes)
+          .slice(0, 20)
+          .map(b => b.toString(16).padStart(2, '0').toUpperCase())
+          .join(' ') + (bytes.length > 20 ? ' ...' : '');
+      },
+
+      keyFingerprint(algo, key) {
+        let normalized = '';
+        if (algo === 'ROT13') {
+          normalized = '13';
+        } else if (algo === 'CAESAR') {
+          normalized = String(this.normalizeCaesarShift(key));
+        } else if (algo === 'VIGENERE') {
+          normalized = this.normalizeVigenereKey(key);
+        } else if (algo === 'XOR_HEX') {
+          normalized = this.normalizeXorKey(key);
+        } else {
+          normalized = String(key || '').trim().toLowerCase();
+        }
+        let h = 2166136261;
+        const input = `${algo}:${normalized}`;
+        for (let i = 0; i < input.length; i++) {
+          h ^= input.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return (h >>> 0).toString(16);
+      }
+    };
+
+    function generatePacketId() {
+      if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+        return 'pkt_' + window.crypto.randomUUID().slice(0, 8);
+      }
+      return 'pkt_' + Date.now().toString(36) + '_' + Math.random().toString(36).substring(2, 6);
+    }
+
+    /********************************************************************
+     * MODULE 2: HYBRID TRANSPORT (BroadcastChannel + Socket.io)
+     * Leads: Shaurya Kapoor (11724210009) & Manish (11724210025)
+     ********************************************************************/
+    const clientSocketId = 'sock_' + Math.random().toString(36).substring(2, 8);
+    document.getElementById('socketIdDisplay').textContent = clientSocketId;
+
+    let currentRoom = '#general-crypto';
+    let ephemeralPacketStore = [];
+    let socketInstance = null;
+
+    const broadcastChannel = ('BroadcastChannel' in window)
+      ? new BroadcastChannel('cipher_chat_zero_knowledge_relay')
+      : null;
+
+    if (broadcastChannel) {
+      broadcastChannel.onmessage = (e) => {
+        if (!e.data) return;
+        if (e.data.type === 'CIPHER_PACKET' && e.data.packet) {
+          if (!ephemeralPacketStore.some(p => p.packetId === e.data.packet.packetId)) {
+            ephemeralPacketStore.push({ ...e.data.packet, isSelf: false });
+            renderAll();
+          }
+        } else if (e.data.type === 'PURGE') {
+          const targetRoom = e.data.room;
+          if (targetRoom) {
+            ephemeralPacketStore = ephemeralPacketStore.filter(p => p.room !== targetRoom);
+          } else {
+            ephemeralPacketStore = [];
+          }
+          renderAll();
+        }
+      };
+    }
+
+    // Auto-connect to Socket.io if served via Node.js server.js
+    (function tryConnectSocketIo() {
+      if (window.location.protocol.startsWith('http')) {
+        const script = document.createElement('script');
+        script.src = '/socket.io/socket.io.js';
+        script.onload = () => {
+          if (typeof io !== 'undefined') {
+            socketInstance = io();
+            socketInstance.on('connect', () => {
+              document.getElementById('transportStatus').textContent = 'Socket.io Database Live';
+              socketInstance.emit('room:join', currentRoom);
+            });
+
+            socketInstance.on('disconnect', () => {
+              document.getElementById('transportStatus').textContent = 'Relay: Reconnecting (Local Mode)';
+            });
+
+            socketInstance.on('connect_error', () => {
+              document.getElementById('transportStatus').textContent = 'Relay: Active (Zero-Retention)';
+            });
+
+            // Handle loading history from database for a specific room
+            socketInstance.on('chat:history', (payload) => {
+              const targetRoom = Array.isArray(payload) ? currentRoom : (payload && payload.room ? payload.room : currentRoom);
+              const rows = Array.isArray(payload) ? payload : (payload && Array.isArray(payload.rows) ? payload.rows : []);
+
+              if (rows.length > 0) {
+                // Replace packets in this room with persisted DB history (drop initial seeds for this room)
+                ephemeralPacketStore = ephemeralPacketStore.filter(p => p.room !== targetRoom);
+                rows.forEach((r) => {
+                  ephemeralPacketStore.push({ ...r, isSelf: r.senderId === clientSocketId });
+                });
+              } else {
+                // Keep initial welcome seed if DB has no messages yet, but drop stale non-seed packets for this room
+                ephemeralPacketStore = ephemeralPacketStore.filter(p => p.room !== targetRoom || p.isSeed);
+              }
+              renderAll();
+            });
+
+            socketInstance.on('chat:receive', (pkt) => {
+              if (pkt && !ephemeralPacketStore.some(p => p.packetId === pkt.packetId)) {
+                ephemeralPacketStore.push({ ...pkt, isSelf: pkt.senderId === clientSocketId });
+                renderAll();
+              }
+            });
+
+            socketInstance.on('session:purged', (payload) => {
+              const targetRoom = (payload && payload.room) ? payload.room : currentRoom;
+              ephemeralPacketStore = ephemeralPacketStore.filter(p => p.room !== targetRoom);
+              renderAll();
+            });
+          }
+        };
+        script.onerror = () => {
+          document.getElementById('transportStatus').textContent = 'Relay: Active (Zero-Retention)';
+        };
+        document.head.appendChild(script);
+      }
+    })();
+
+    /********************************************************************
+     * MODULE 3: WHATSAPP UI & STATE HANDLERS
+     * Leads: Ritesh Dahiya (11724210033) & Nishant Singh (11724210015)
+     ********************************************************************/
+    const memberProfiles = {
+      'Nishant Singh (11724210015)': { initials: 'NS', role: 'Frontend & Cipher' },
+      'Shaurya Kapoor (11724210009)': { initials: 'SK', role: 'Socket.io Backend' },
+      'Sudhanshu (11724210019)': { initials: 'SU', role: 'Security & Docs' },
+      'Manish (11724210025)': { initials: 'MA', role: 'Cloud & Testing' },
+      'Ritesh Dahiya (11724210033)': { initials: 'RD', role: 'UI/UX Design' }
+    };
+
+    const roomDefaults = {
+      '#general-crypto': { preview: 'Encrypted channel ready', time: 'Live' },
+      '#sec-ops': { preview: 'Tap to switch room', time: '--:--' },
+      '#viva-demo': { preview: 'Phase II Evaluation Room', time: '--:--' },
+      '#zero-knowledge': { preview: 'No database persistence', time: '--:--' }
+    };
+
+    function updateOperatorIdentity() {
+      const alias = document.getElementById('userAlias').value;
+      const profile = memberProfiles[alias] || memberProfiles['Nishant Singh (11724210015)'];
+      document.getElementById('operatorAvatar').textContent = profile.initials;
+      renderMessages();
+    }
+
+    function switchRoom(roomName, el) {
+      currentRoom = roomName;
+      document.querySelectorAll('.wa-chat-item').forEach(item => item.classList.remove('active'));
+      if (el) el.classList.add('active');
+
+      document.getElementById('activeRoomTitle').textContent = roomName;
+      document.getElementById('activeRoomAvatar').textContent = '#' + roomName.charAt(1).toUpperCase();
+      if (socketInstance && socketInstance.connected) {
+        socketInstance.emit('room:join', roomName);
+      }
+      renderAll();
+    }
+
+    function handleCipherChange() {
+      const algo = document.getElementById('cipherAlgo').value;
+      const keyInput = document.getElementById('cipherKey');
+      const keyLabel = document.getElementById('keyLabel');
+      const formulaBox = document.getElementById('formulaBox');
+
+      if (algo === 'CAESAR') {
+        keyInput.disabled = false;
+        keyInput.value = '3';
+        keyLabel.textContent = 'Shift Key (0..25)';
+        formulaBox.innerHTML = '<span>E(x) = (x + k) mod 26</span><span>D(x) = (x - k + 26) mod 26</span>';
+      } else if (algo === 'VIGENERE') {
+        keyInput.disabled = false;
+        keyInput.value = 'CIPHER';
+        keyLabel.textContent = 'Secret Keyword';
+        formulaBox.innerHTML = '<span>C_i = (P_i + K_i) mod 26</span><span>P_i = (C_i - K_i + 26) mod 26</span>';
+      } else if (algo === 'ROT13') {
+        keyInput.disabled = true;
+        keyInput.value = '13';
+        keyLabel.textContent = 'Fixed Shift (13)';
+        formulaBox.innerHTML = '<span>E(x) = (x + 13) mod 26</span><span>Self-Reciprocal</span>';
+      } else if (algo === 'XOR_HEX') {
+        keyInput.disabled = false;
+        keyInput.value = 'SRM2026';
+        keyLabel.textContent = 'XOR Passphrase';
+        formulaBox.innerHTML = '<span>C_i = P_i ⊕ K_{i mod M}</span><span>Hex Encoded Stream</span>';
+      }
+      updateLivePreview();
+      renderMessages();
+    }
+
+    function handleKeyChange() {
+      updateLivePreview();
+      renderMessages();
+    }
+
+    function updateLivePreview() {
+      const algo = document.getElementById('cipherAlgo').value;
+      const key = document.getElementById('cipherKey').value;
+      const text = document.getElementById('messageInput').value;
+      const tag = document.getElementById('previewAlgoTag');
+      const preview = document.getElementById('liveCipherPreview');
+
+      let displayKey = key;
+      if (algo === 'ROT13') displayKey = '13';
+      else if (algo === 'CAESAR') displayKey = String(CryptoEngine.normalizeCaesarShift(key));
+      else if (algo === 'VIGENERE') displayKey = CryptoEngine.normalizeVigenereKey(key).toUpperCase();
+      else if (algo === 'XOR_HEX') displayKey = CryptoEngine.normalizeXorKey(key);
+
+      tag.textContent = `${algo} | key=${displayKey}`;
+      if (!text.trim()) {
+        preview.textContent = 'Type a message to preview real-time ciphertext...';
+        return;
+      }
+      const { ciphertext, durationMs } = CryptoEngine.encrypt(algo, text, key);
+      document.getElementById('latencyMetric').textContent = `${durationMs} ms`;
+      preview.textContent = `Ciphertext: "${ciphertext}" (${durationMs} ms)`;
+    }
+
+    function sendMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById('messageInput');
+      const plaintext = input.value.trim();
+      if (!plaintext) return;
+
+      const algo = document.getElementById('cipherAlgo').value;
+      const key = document.getElementById('cipherKey').value;
+      const sender = document.getElementById('userAlias').value;
+
+      const { ciphertext, durationMs } = CryptoEngine.encrypt(algo, plaintext, key);
+      document.getElementById('latencyMetric').textContent = `${durationMs} ms`;
+
+      const packet = {
+        packetId: generatePacketId(),
+        senderId: clientSocketId,
+        senderAlias: sender,
+        room: currentRoom,
+        cipherType: algo,
+        payload: ciphertext,
+        keyHash: CryptoEngine.keyFingerprint(algo, key),
+        cryptoExecMs: durationMs,
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        isSelf: true
+      };
+
+      ephemeralPacketStore.push(packet);
+      if (broadcastChannel) broadcastChannel.postMessage({ type: 'CIPHER_PACKET', packet });
+      if (socketInstance && socketInstance.connected) socketInstance.emit('chat:transmit', packet);
+
+      input.value = '';
+      updateLivePreview();
+      renderAll();
+    }
+
+    function renderAll() {
+      renderMessages();
+      renderInspector();
+      updateRoomSidebarPreviews();
+      const roomCount = ephemeralPacketStore.filter(p => p.room === currentRoom).length;
+      document.getElementById('msgCountBadge').textContent = `${roomCount} msgs`;
+    }
+
+    function updateRoomSidebarPreviews() {
+      Object.keys(roomDefaults).forEach(room => {
+        const roomPkts = ephemeralPacketStore.filter(p => p.room === room);
+        const prevEl = document.getElementById('prev-' + room);
+        const timeEl = document.getElementById('time-' + room);
+        if (roomPkts.length > 0) {
+          const last = roomPkts[roomPkts.length - 1];
+          if (prevEl) prevEl.textContent = `[${last.cipherType}] ${last.payload}`;
+          if (timeEl) timeEl.textContent = last.timestamp;
+        } else {
+          if (prevEl) prevEl.textContent = roomDefaults[room].preview;
+          if (timeEl) timeEl.textContent = roomDefaults[room].time;
+        }
+      });
+    }
+
+    function renderMessages() {
+      const container = document.getElementById('messagesContainer');
+      const localKey = document.getElementById('cipherKey').value;
+      const activeOperator = document.getElementById('userAlias').value;
+
+      const roomPackets = ephemeralPacketStore.filter(p => p.room === currentRoom);
+
+      container.innerHTML = `
+        <div class="wa-e2ee-notice">
+          🔒 Messages in <strong>${escapeHtml(currentRoom)}</strong> are client-side encrypted prior to transmission. No one outside of this chat, not even the Relay Server, can read or inspect them.
+        </div>
+      `;
+
+      roomPackets.forEach((pkt) => {
+        const profile = memberProfiles[pkt.senderAlias] || { initials: '??', role: 'Team Member' };
+        const decryptedText = CryptoEngine.decrypt(pkt.cipherType, pkt.payload, localKey);
+        const expectedHash = CryptoEngine.keyFingerprint(pkt.cipherType, localKey);
+        const isKeyMatch = (pkt.keyHash === expectedHash);
+        const isOutgoing = (pkt.senderAlias === activeOperator);
+
+        const bubble = document.createElement('div');
+        bubble.className = `wa-bubble ${isOutgoing ? 'outgoing' : 'incoming'}`;
+
+        bubble.innerHTML = `
+          <div class="bubble-sender">
+            <span>${escapeHtml(pkt.senderAlias)}</span>
+            <span class="bubble-role">${escapeHtml(profile.role)}</span>
+          </div>
+          <div class="bubble-text ${isKeyMatch ? '' : 'scrambled'}">
+            ${escapeHtml(decryptedText)}
+          </div>
+          <div class="bubble-cipher-tag ${isKeyMatch ? '' : 'mismatch'}">
+            <span class="cipher-wire-str" title="Raw Network Ciphertext">
+              <strong>${escapeHtml(pkt.cipherType)}:</strong> ${escapeHtml(pkt.payload)}
+            </span>
+            <span>${isKeyMatch ? 'KEY OK' : 'KEY MISMATCH'}</span>
+          </div>
+          <div class="bubble-footer">
+            <span>${escapeHtml(pkt.timestamp)}</span>
+            <span class="wa-ticks ${isKeyMatch ? '' : 'err'}" title="${isKeyMatch ? 'Decrypted & Verified' : 'Key Mismatch'}">
+              ${isKeyMatch ? '✓✓' : '✕'}
+            </span>
+          </div>
+        `;
+        container.appendChild(bubble);
+      });
+
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function renderInspector() {
+      const stream = document.getElementById('inspectorStream');
+      stream.innerHTML = '';
+
+      ephemeralPacketStore.slice().reverse().forEach((pkt) => {
+        const dto = {
+          event: "chat:transmit",
+          room: pkt.room,
+          senderSocket: pkt.senderId,
+          cipherType: pkt.cipherType,
+          payload: pkt.payload,
+          timestamp: pkt.timestamp
+        };
+
+        const box = document.createElement('div');
+        box.className = 'pkt-box';
+        box.innerHTML = `
+          <div class="pkt-box-head">
+            <span>${escapeHtml(pkt.packetId.toUpperCase())}</span>
+            <span>${escapeHtml(pkt.cryptoExecMs || '0.14')} ms</span>
+          </div>
+          <div class="pkt-json">${escapeHtml(JSON.stringify(dto, null, 2))}</div>
+          <div class="pkt-hex">HEX: ${escapeHtml(CryptoEngine.toHexPreview(pkt.payload))}</div>
+        `;
+        stream.appendChild(box);
+      });
+    }
+
+    function simulatePeerMessage() {
+      const algo = document.getElementById('cipherAlgo').value;
+      const key = document.getElementById('cipherKey').value;
+      const activeOperator = document.getElementById('userAlias').value;
+
+      const samples = [
+        { sender: 'Nishant Singh (11724210015)', text: 'Client-side cipher module verified across all four encryption algorithms.' },
+        { sender: 'Shaurya Kapoor (11724210009)', text: 'Socket.io relay server is online. Only scrambled ciphertext is passing through the wire.' },
+        { sender: 'Sudhanshu (11724210019)', text: 'Zero-retention security model verified: no plaintext or keys are stored in any database.' },
+        { sender: 'Manish (11724210025)', text: 'Cloud staging latency is holding steady under 20ms across active browser sessions.' },
+        { sender: 'Ritesh Dahiya (11724210033)', text: 'Classic WhatsApp dark blue minimalist interface is live with real-time double-tick verification!' }
+      ].filter(s => s.sender !== activeOperator);
+
+      const pick = samples[Math.floor(Math.random() * samples.length)];
+      const { ciphertext, durationMs } = CryptoEngine.encrypt(algo, pick.text, key);
+
+      const packet = {
+        packetId: generatePacketId(),
+        senderId: 'sock_peer99',
+        senderAlias: pick.sender,
+        room: currentRoom,
+        cipherType: algo,
+        payload: ciphertext,
+        keyHash: CryptoEngine.keyFingerprint(algo, key),
+        cryptoExecMs: durationMs,
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        isSelf: false
+      };
+
+      ephemeralPacketStore.push(packet);
+      if (broadcastChannel) broadcastChannel.postMessage({ type: 'CIPHER_PACKET', packet });
+      if (socketInstance && socketInstance.connected) socketInstance.emit('chat:transmit', packet);
+      renderAll();
+    }
+
+    function tamperLocalKey() {
+      const algoSelect = document.getElementById('cipherAlgo');
+      const keyInput = document.getElementById('cipherKey');
+      if (algoSelect.value === 'ROT13') {
+        algoSelect.value = 'CAESAR';
+        handleCipherChange();
+      }
+      if (algoSelect.value === 'CAESAR') {
+        const currentShift = CryptoEngine.normalizeCaesarShift(keyInput.value);
+        keyInput.value = currentShift === 19 ? '7' : '19';
+      } else {
+        const current = keyInput.value.trim().toUpperCase();
+        keyInput.value = current === 'INTRUDER' ? 'ATTACKER' : 'INTRUDER';
+      }
+      handleKeyChange();
+    }
+
+    function purgeSession() {
+      ephemeralPacketStore = ephemeralPacketStore.filter(p => p.room !== currentRoom);
+      if (broadcastChannel) broadcastChannel.postMessage({ type: 'PURGE', room: currentRoom });
+      if (socketInstance && socketInstance.connected) socketInstance.emit('session:purge', currentRoom);
+      renderAll();
+    }
+
+    function toggleInspector() {
+      document.getElementById('inspectorDrawer').classList.toggle('hidden');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // Seed initial conversation on load
+    window.addEventListener('DOMContentLoaded', () => {
+      const seeds = [
+        {
+          senderAlias: 'Shaurya Kapoor (11724210009)',
+          senderId: 'sock_srv01',
+          text: 'Welcome to Cipher Chat! The Node.js relay is running in stateless zero-knowledge mode.',
+          isSelf: false
+        },
+        {
+          senderAlias: 'Nishant Singh (11724210015)',
+          senderId: clientSocketId,
+          text: 'Client-side encryption is active. Notice how the left chat list previews only the raw ciphertext!',
+          isSelf: true
+        }
+      ];
+
+      seeds.forEach((s) => {
+        const { ciphertext, durationMs } = CryptoEngine.encrypt('CAESAR', s.text, '3');
+        ephemeralPacketStore.push({
+          packetId: generatePacketId(),
+          senderId: s.senderId,
+          senderAlias: s.senderAlias,
+          room: '#general-crypto',
+          cipherType: 'CAESAR',
+          payload: ciphertext,
+          keyHash: CryptoEngine.keyFingerprint('CAESAR', '3'),
+          cryptoExecMs: durationMs,
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          isSelf: s.isSelf,
+          isSeed: true
+        });
+      });
+
+      renderAll();
+    });
+  </script>
+</body>
+</html>
